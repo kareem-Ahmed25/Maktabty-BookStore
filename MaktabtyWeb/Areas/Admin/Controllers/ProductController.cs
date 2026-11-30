@@ -1,14 +1,18 @@
 ﻿using Maktabty.Business.Services.IServices;
 using Maktabty.Models;
 using Maktabty.Models.ViewModels;
-using MaktabtyWeb.Data;
+using Maktabty.DataAccess.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
+using Microsoft.AspNetCore.Authorization;
+using Maktabty.Utility;
 
 namespace MaktabtyWeb.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = SD.RoleAdmin)]
+
     public class ProductController : Controller
     {
         private readonly IWebHostEnvironment _webHostEnvironment;
@@ -21,6 +25,7 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
             _categoryService = categoryService;
             _webHostEnvironment = webHostEnvironment;
         }
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
 
@@ -113,9 +118,11 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         }
 
 
-   
+
 
         #region API CALLS
+        [AllowAnonymous]
+
         public async Task<IActionResult> GetAll()
         {
             var products = await _productService.GetAllProductsAsync(true);

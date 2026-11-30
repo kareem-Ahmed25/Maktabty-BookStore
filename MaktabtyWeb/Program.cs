@@ -1,6 +1,8 @@
 using Maktabty.Business.Services;
 using Maktabty.Business.Services.IServices;
-using MaktabtyWeb.Data;
+using Maktabty.DataAccess.Data;
+using Maktabty.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace MaktabtyWeb
@@ -17,8 +19,29 @@ namespace MaktabtyWeb
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("SQLConnection")));
 
-           builder.Services.AddScoped<ICategoryService,CategoryService>();
+            builder.Services.AddIdentity<ApplicationUser,IdentityRole>(options=>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequiredLength = 6;
+                options.Password.RequiredUniqueChars = 1;
+
+            })
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+            builder.Services.AddScoped<ICategoryService,CategoryService>();
             builder.Services.AddScoped<IProductService, ProductService>();
+         
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/identity/account/Login";
+                options.LogoutPath = "/identity/account/Logout";
+                options.AccessDeniedPath = "/identity/Account/AccessDenied";
+          options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+            });
+            
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -32,8 +55,10 @@ namespace MaktabtyWeb
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
         
+
             app.MapStaticAssets();
 
             app.MapControllerRoute(
