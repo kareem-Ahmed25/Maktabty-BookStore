@@ -1,11 +1,15 @@
 ﻿using Maktabty.Business.Services.IServices;
-using Maktabty.Models;
 using Maktabty.DataAccess.Data;
+using Maktabty.Models;
+using Maktabty.Utility;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MaktabtyWeb.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = SD.RoleAdmin)]
+
     public class CategoryController : Controller
     {
         
@@ -14,6 +18,7 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         {
             _categoryService = categoryService;
         }
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var categories = await _categoryService.GetAllCategoriesAsync();

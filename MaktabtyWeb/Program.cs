@@ -32,6 +32,16 @@ namespace MaktabtyWeb
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddScoped<ICategoryService,CategoryService>();
             builder.Services.AddScoped<IProductService, ProductService>();
+         
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/identity/account/Login";
+                options.LogoutPath = "/identity/account/Logout";
+                options.AccessDeniedPath = "/identity/Account/AccessDenied";
+          options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+            });
+            
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

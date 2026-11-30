@@ -20,14 +20,15 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
             _signInManager = signInManager;
             _roleManager = roleManager;
         }
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl=null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginVM loginVM)
+        public async Task<IActionResult> Login(LoginVM loginVM, string? returnUrl = null)
         {
             if (ModelState.IsValid)
             {
@@ -35,6 +36,10 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
                     loginVM.Password, loginVM.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
                     return RedirectToAction("Index", "Home", new { area = "Customer" });
                 }
                 ModelState.AddModelError(string.Empty, "Invalid Login Attempt");
@@ -44,7 +49,7 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
             return View(loginVM);
         }
 
-        public IActionResult Register()
+        public IActionResult Register( string? returnUrl = null)
         {
 
 
@@ -57,13 +62,14 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
                 new SelectListItem{Text=SD.RoleEmployee,Value=SD.RoleEmployee},
                 ]
             };
+            ViewData["ReturnUrl"] = returnUrl;
             return View(model);
         }
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterVM registerVM)
+        public async Task<IActionResult> Register(RegisterVM registerVM, string? returnUrl = null)
         {
 
             if (!await _roleManager.RoleExistsAsync(SD.RoleCustomer))
@@ -102,6 +108,10 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
 
                     //user created successfully
                     await _signInManager.SignInAsync(user, isPersistent: false);
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
                     return RedirectToAction("Index", "Home", new { area = "Customer" });
                 }
                 foreach (var error in result.Errors)
