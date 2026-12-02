@@ -50,10 +50,11 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             {
                 return Unauthorized();
             }
+
             shoppingCart.ApplicationUserId = userId;
             await _shoppingCartService.AddToCartAsync(shoppingCart);
+            TempData["success"] = "Product added to cart successfully!";
 
-           
             return RedirectToAction("Details", new { productId=shoppingCart.ProductId});
         }
 
