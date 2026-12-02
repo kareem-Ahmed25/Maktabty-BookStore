@@ -32,11 +32,11 @@ namespace Maktabty.Models
                 {
                     return 0;
                 }
-                if (Count < 50)
+                if (Count <= 50)
                 {
                     return Product.Price;
                 }
-                else if (Count<100)
+                else if (Count<=100)
                 {
                     return Product.Price50;
                 }
