@@ -11,8 +11,8 @@ namespace Maktabty.Models
     {
         public int Id { get; set; }
         public string ApplicationUserId { get; set; }
-        [ValidateNever]
         [ForeignKey("ApplicationUserId")]
+        [ValidateNever]
         public ApplicationUser ApplicationUser { get; set; }
 
 
@@ -45,6 +45,9 @@ namespace Maktabty.Models
         public string PostalCode { get; set; }
         [Required]
         public string Name { get; set; }
+        [ValidateNever]
+        public IEnumerable<OrderDetails> OrderDetails { get; set; }
+
 
     }
 }
