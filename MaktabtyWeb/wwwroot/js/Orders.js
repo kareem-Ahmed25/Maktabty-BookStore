@@ -1,11 +1,28 @@
-﻿var productDataTable;
+﻿var dataTable;
 
 $(document).ready(function () {
-    productDataTable();
+    var url = window.location.search;
+    if (url.includes("cancelled")) {
+    loadDataTable("cancelled");}
+    else if (url.includes("shipped")) {
+        loadDataTable("shipped");}
+    else if (url.includes("processing")) {
+        loadDataTable("processing");}
+    else if (url.includes("pending")) {
+        loadDataTable("pending");}
+    else if (url.includes("approved")) {
+        loadDataTable("approved");}
+ 
+    else  {
+        loadDataTable("all");
+    }
+
 })
 
+function loadDataTable(status)
+{ 
 productDataTable=new DataTable('#tblData', {
-    ajax: '/admin/order/GetAll',
+    ajax: '/admin/order/getAll?status='+status,
     columns: [
         { data: 'id', "width": "5%" },
         { data: 'name', "width": "20%" },
@@ -40,3 +57,4 @@ productDataTable=new DataTable('#tblData', {
     ]
 });
 
+}

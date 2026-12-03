@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Microsoft.AspNetCore.Authorization;
 using Maktabty.Utility;
+using System.Security.Claims;
 
 namespace MaktabtyWeb.Areas.Admin.Controllers
 {
@@ -45,9 +46,21 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         #region API CALLS
         [AllowAnonymous]
 
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(string status)
         {
-            var orders = await _orderService.GetAllOrdersAsync();
+            string? userId = null;
+            if (!User.IsInRole(SD.RoleAdmin) && !User.IsInRole(SD.RoleEmployee))
+            {
+                var claimIdentity = (ClaimsIdentity)User.Identity;
+                userId = claimIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Unauthorized();
+                }
+            
+            }
+
+            var orders = await _orderService.GetAllOrdersAsync(userId,status);
             return Json(new { data = orders });
         }
 
