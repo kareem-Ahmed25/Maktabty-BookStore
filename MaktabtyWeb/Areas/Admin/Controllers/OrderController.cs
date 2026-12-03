@@ -17,6 +17,9 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
     {
         private readonly IOrderService _orderService;
 
+        [BindProperty]
+        public OrderHeader OrderHeader { get; set; }
+
         public OrderController(IOrderService orderService)
         {
             _orderService = orderService;
@@ -28,6 +31,14 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         {
 
             return View();
+        }
+
+        [AllowAnonymous]
+        public async Task<IActionResult> Details(int orderId)
+        {
+            OrderHeader= await _orderService.GetOrderByIdAsync(orderId,includeDetails:true,includeUser:true);
+
+            return View(OrderHeader);
         }
 
 
