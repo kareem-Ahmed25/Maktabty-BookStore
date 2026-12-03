@@ -39,9 +39,9 @@ namespace Maktabty.Business.Services
             {
                 query = query.Where(o => o.ApplicationUserId == userId);
             }
-            if(!string.IsNullOrEmpty(status))
+            if(!string.IsNullOrEmpty(status)&&status.ToLower()!="all")
             {
-                query = query.Where(o => o.OrderStatus == status);
+                query = query.Where(o => o.OrderStatus.ToLower() == status.ToLower());
             }
             return await query.ToListAsync();
         }
