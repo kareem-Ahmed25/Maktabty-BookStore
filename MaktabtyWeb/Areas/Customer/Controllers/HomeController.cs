@@ -55,11 +55,8 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             await _shoppingCartService.AddToCartAsync(shoppingCart);
             TempData["success"] = "Product added to cart successfully!";
 
-            return RedirectToAction("Details", new { productId=shoppingCart.ProductId});
+            return RedirectToAction("Index");
         }
-
-
-  
 
 
     }
