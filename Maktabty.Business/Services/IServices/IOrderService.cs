@@ -13,5 +13,6 @@ namespace Maktabty.Business.Services.IServices
         Task<IEnumerable<OrderHeader>> GetAllOrdersAsync(string? userId=null,string? status=null, bool includeUser = false, bool includeDetails = false);
 
         Task UpdateOrderAsync(OrderHeader orderHeader);
+        Task UpdateOrderStatusAsync(int id,string orderStatus,string? carrier = null,string? trackingNumber=null);
     }
 }

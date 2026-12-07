@@ -1,6 +1,7 @@
 ﻿using Maktabty.Business.Services.IServices;
 using Maktabty.DataAccess.Data;
 using Maktabty.Models;
+using Maktabty.Utility;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -65,6 +66,30 @@ namespace Maktabty.Business.Services
         public async Task UpdateOrderAsync(OrderHeader orderHeader)
         {
             _db.OrderHeaders.Update(orderHeader);
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task UpdateOrderStatusAsync(int id, string orderStatus, string? carrier = null, string? trackingNumber = null)
+        {
+            var order = await _db.OrderHeaders.FindAsync(id);
+            if(order == null)
+            {
+                throw new KeyNotFoundException($"Order with ID {id} not found.");
+            }
+            order.OrderStatus = orderStatus;
+            
+            if(orderStatus ==SD.StatusShipped)
+            {
+                order.ShippingDate = DateTime.UtcNow;
+                if(!string.IsNullOrEmpty(carrier))
+                {
+                    order.Carrier = carrier;
+                }
+                if(!string.IsNullOrEmpty(trackingNumber))
+                {
+                    order.TrackingNumber = trackingNumber;
+                }
+            }
             await _db.SaveChangesAsync();
         }
     }

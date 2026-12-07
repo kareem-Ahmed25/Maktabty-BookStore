@@ -69,6 +69,58 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
 
         }
 
+
+        [HttpPost]
+        [Authorize(Roles = SD.RoleAdmin + "," + SD.RoleEmployee)]
+        public async Task<IActionResult> UpdateOrderStatus(string status)
+        {
+            var orderHeader = await _orderService.GetOrderByIdAsync(OrderHeader.Id);
+          if(orderHeader == null)
+            {
+                TempData["error"] = "Order not found!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            string successMessage;
+
+            switch (status) {
+                case SD.StatusInProcess:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id,status);
+                    successMessage = "Order status updated to In Process.";
+                    break;
+
+                case SD.StatusCancelled:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
+                    successMessage = "Order status updated to Cancelled.";
+                    break;
+
+                case SD.StatusRefunded:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
+                    successMessage = "Order status updated to Refunded.";
+                    break;
+
+                case SD.StatusShipped:
+                    if (string.IsNullOrEmpty(OrderHeader.Carrier) || string.IsNullOrEmpty(OrderHeader.TrackingNumber))
+                    {
+                        TempData["error"] = "Carrier and Tracking Number are required to mark the order as Shipped.";
+                        return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+                    }
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, SD.StatusShipped, OrderHeader.Carrier, OrderHeader.TrackingNumber);
+                    successMessage = "Order status updated to Shipped.";
+                    break;
+
+                default:
+                    TempData["error"] = "Invalid order status.";
+                    return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+            }
+
+            TempData["success"] = successMessage;
+
+            return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+
+        }
+
+
         #region API CALLS
         [AllowAnonymous]
 

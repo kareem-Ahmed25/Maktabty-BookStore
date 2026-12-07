@@ -93,29 +93,31 @@
                                 <input type="text" readonly class="form-control-plaintext form-control-sm" value="@Model.OrderDate.ToShortDateString()" />
                             </div>
                         </div>
-                        @if(Model.OrderStatus!=SD.StatusPending && Model.OrderStatus!=SD.StatusApproved){
-                        <div class="row g-2 mb-2">
-                            <label class="col-4 col-form-label small fw-medium text-secondary">Carrier</label>
-                            <div class="col-8">
-                                <input asp-for="Carrier" id="carrier" class="form-control form-control-sm" />
+                        @if (Model.OrderStatus != SD.StatusPending && Model.OrderStatus != SD.StatusApproved)
+                        {
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Carrier</label>
+                                <div class="col-8">
+                                    <input asp-for="Carrier" id="carrier" class="form-control form-control-sm" />
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="row g-2 mb-2">
-                            <label class="col-4 col-form-label small fw-medium text-secondary">Tracking</label>
-                            <div class="col-8">
-                                <input asp-for="TrackingNumber" type="text" id="trackingNumber" class="form-control form-control-sm" value="1234567890" />
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Tracking</label>
+                                <div class="col-8">
+                                    <input asp-for="TrackingNumber" type="text" id="trackingNumber" class="form-control form-control-sm" value="1234567890" />
+                                </div>
                             </div>
-                        </div>
                         }
 
-                        @if (Model.ShippingDate != default(DateTime)) {
-                        <div class="row g-2 mb-2">
-                            <label class="col-4 col-form-label small fw-medium text-secondary">Shipping Date</label>
-                            <div class="col-8">
-                                <input type="text" readonly class="form-control-plaintext form-control-sm" value="@Model.ShippingDate.ToShortDateString()" />
+                        @if (Model.ShippingDate != default(DateTime))
+                        {
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Shipping Date</label>
+                                <div class="col-8">
+                                    <input type="text" readonly class="form-control-plaintext form-control-sm" value="@Model.ShippingDate.ToShortDateString()" />
+                                </div>
                             </div>
-                        </div>
                         }
 
                         <button asp-action="UpdateOrderDetails" type="submit" class="btn btn-accent w-100 fw-semibold mt-3">
@@ -138,7 +140,7 @@
                             <div class="d-flex justify-content-between align-items-start p-3 border-bottom">
                                 <div>
                                     <p class="fw-medium small mb-0">@details.Product.Title</p>
-                                  
+
                                     <p class="text-secondary mb-0" style="font-size: 0.75rem;">
                                         @details.Price.ToString("C") x @details.Count
                                     </p>
@@ -155,17 +157,24 @@
                         </div>
 
                         <div class="d-grid gap-2 mt-3">
-                            <button type="submit" class="btn btn-accent fw-semibold">
-                                Start Processing
-                            </button>
-
-                            <button type="submit" onclick="return validateInput()" class="btn btn-accent fw-semibold">
-                                Ship Order
-                            </button>
-
-                            <button type="submit" class="btn btn-danger fw-semibold">
-                                Cancel Order
-                            </button>
+                            @if (Model.OrderStatus == SD.StatusApproved)
+                            {
+                                <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusInProcess" class="btn btn-accent fw-semibold">
+                                    Start Processing
+                                </button>
+                            }
+                            @if (Model.OrderStatus == SD.StatusInProcess)
+                            {
+                                <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusShipped" onclick="return validateInput()" class="btn btn-warning fw-semibold">
+                                    Ship Order
+                                </button>
+                            }
+                            @if (Model.OrderStatus != SD.StatusRefunded && Model.OrderStatus != SD.StatusCancelled && Model.OrderStatus != SD.StatusShipped)
+                            {
+                                <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusCancelled" class="btn btn-danger fw-semibold">
+                                    Cancel Order
+                                </button>
+                            }
                         </div>
                     </div>
                 </div>
@@ -174,7 +183,7 @@
     </form>
 </div>
 
-    @section Scripts {
-        <patrial name="_ValidationScriptsPartial" />
-        
-    }
+@section Scripts {
+    <patrial name="_ValidationScriptsPartial" />
+
+}
