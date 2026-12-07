@@ -34,17 +34,27 @@
                         <li class="nav-item">
                             <a class="nav-link " asp-area="Customer" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                       
-                        @if (User.IsInRole(SD.RoleAdmin) || User.IsInRole(SD.RoleEmployee)){
-                        <li class="nav-item">
-                            <a class="nav-link " asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-                               <i class="bi bi-speedometer2 me-1"></i> Admin Portal
-                               </a>
-                        </li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link " asp-area="Admin" asp-controller="Order" asp-action="Index">
+                                    <i class="bi bi-box-seam me-1"> My Orders</i>
+                                </a>
+                            </li>
+
+                        }
+
+                        @if (User.IsInRole(SD.RoleAdmin) || User.IsInRole(SD.RoleEmployee))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link " asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-1"></i> Admin Portal
+                                </a>
+                            </li>
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-3">
-                      
+
                         <a asp-area="Customer" asp-controller="Cart" asp-action="Index"
                            class="cart-btn text-decoration-none d-none d-lg-flex align-items-center gap-2 px-3 py-2"
                            style="background: rgba(255,255,255,0.05); border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
@@ -58,7 +68,7 @@
                             </div>
                         </a>
                         <partial name="_LoginPartial" />
-                      </div>
+                    </div>
                 </div>
             </div>
         </nav>

@@ -24,7 +24,7 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         public OrderController(IOrderService orderService)
         {
             _orderService = orderService;
-      
+
         }
 
         [AllowAnonymous]
@@ -37,9 +37,87 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Details(int orderId)
         {
-            OrderHeader= await _orderService.GetOrderByIdAsync(orderId,includeDetails:true,includeUser:true);
+            OrderHeader = await _orderService.GetOrderByIdAsync(orderId, includeDetails: true, includeUser: true);
 
             return View(OrderHeader);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = SD.RoleAdmin + "," + SD.RoleEmployee)]
+        public async Task<IActionResult> UpdateOrderDetails()
+        {
+            var orderHeaderFromDb = await _orderService.GetOrderByIdAsync(OrderHeader.Id);
+            orderHeaderFromDb.Name = OrderHeader.Name;
+            orderHeaderFromDb.PhoneNumber = OrderHeader.PhoneNumber;
+            orderHeaderFromDb.StreetAddress = OrderHeader.StreetAddress;
+            orderHeaderFromDb.City = OrderHeader.City;
+            orderHeaderFromDb.State = OrderHeader.State;
+            orderHeaderFromDb.PostalCode = OrderHeader.PostalCode;
+            if (!string.IsNullOrEmpty(OrderHeader.Carrier)&& orderHeaderFromDb.OrderStatus==SD.StatusShipped)
+            {
+                orderHeaderFromDb.Carrier = OrderHeader.Carrier;
+            }
+            if(!string.IsNullOrEmpty(OrderHeader.TrackingNumber)&& orderHeaderFromDb.OrderStatus==SD.StatusShipped)
+            {
+                orderHeaderFromDb.TrackingNumber = OrderHeader.TrackingNumber;
+            }
+            await _orderService.UpdateOrderAsync(orderHeaderFromDb);
+
+            TempData["success"] = "Order details updated successfully!";
+           
+            return RedirectToAction(nameof(Details), new { orderId = orderHeaderFromDb.Id });
+
+        }
+
+
+        [HttpPost]
+        [Authorize(Roles = SD.RoleAdmin + "," + SD.RoleEmployee)]
+        public async Task<IActionResult> UpdateOrderStatus(string status)
+        {
+            var orderHeader = await _orderService.GetOrderByIdAsync(OrderHeader.Id);
+          if(orderHeader == null)
+            {
+                TempData["error"] = "Order not found!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            string successMessage;
+
+            switch (status) {
+                case SD.StatusInProcess:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id,status);
+                    successMessage = "Order status updated to In Process.";
+                    break;
+
+                case SD.StatusCancelled:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
+                    successMessage = "Order status updated to Cancelled.";
+                    break;
+
+                case SD.StatusRefunded:
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
+                    successMessage = "Order status updated to Refunded.";
+                    break;
+
+                case SD.StatusShipped:
+                    if (string.IsNullOrEmpty(OrderHeader.Carrier) || string.IsNullOrEmpty(OrderHeader.TrackingNumber))
+                    {
+                        TempData["error"] = "Carrier and Tracking Number are required to mark the order as Shipped.";
+                        return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+                    }
+                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, SD.StatusShipped, OrderHeader.Carrier, OrderHeader.TrackingNumber);
+                    successMessage = "Order status updated to Shipped.";
+                    break;
+
+                default:
+                    TempData["error"] = "Invalid order status.";
+                    return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+            }
+
+            TempData["success"] = successMessage;
+
+            return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+
         }
 
 
@@ -57,10 +135,10 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
                 {
                     return Unauthorized();
                 }
-            
+
             }
 
-            var orders = await _orderService.GetAllOrdersAsync(userId,status);
+            var orders = await _orderService.GetAllOrdersAsync(userId, status);
             return Json(new { data = orders });
         }
 
