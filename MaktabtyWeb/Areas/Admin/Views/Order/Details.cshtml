@@ -1,4 +1,5 @@
-﻿@model OrderHeader
+﻿@using Maktabty.Utility
+@model OrderHeader
 
 <div class="container-fluid py-3">
     <form method="post">
@@ -21,7 +22,7 @@
                     <!-- Left column: Shipping info -->
                     <div class="col-lg-6">
                         <h6 class="text-uppercase fw-semibold text-secondary mb-4" style="font-size: 0.7rem; letter-spacing: 0.1em;">
-                            Shipping &amp; Tracking
+                            Order Details
                         </h6>
 
                         <div class="row g-2 mb-2">
@@ -92,7 +93,7 @@
                                 <input type="text" readonly class="form-control-plaintext form-control-sm" value="@Model.OrderDate.ToShortDateString()" />
                             </div>
                         </div>
-
+                        @if(Model.OrderStatus!=SD.StatusPending && Model.OrderStatus!=SD.StatusApproved){
                         <div class="row g-2 mb-2">
                             <label class="col-4 col-form-label small fw-medium text-secondary">Carrier</label>
                             <div class="col-8">
@@ -106,6 +107,7 @@
                                 <input asp-for="TrackingNumber" type="text" id="trackingNumber" class="form-control form-control-sm" value="1234567890" />
                             </div>
                         </div>
+                        }
 
                         @if (Model.ShippingDate != default(DateTime)) {
                         <div class="row g-2 mb-2">
@@ -116,7 +118,7 @@
                         </div>
                         }
 
-                        <button type="submit" class="btn btn-accent w-100 fw-semibold mt-3">
+                        <button asp-action="UpdateOrderDetails" type="submit" class="btn btn-accent w-100 fw-semibold mt-3">
                             Update Order Details
                         </button>
                     </div>
