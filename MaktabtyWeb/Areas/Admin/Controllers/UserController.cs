@@ -45,9 +45,28 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
         }
 
 
+        [HttpPost]
+        public async Task<IActionResult> LockUnlock([FromBody] string userId)
+        {
+            var user = await _userService.GetUserByIdAsync(userId);
+
+            if (user is null)
+            {
+                return Json(new { success = false, message = "User not found" });
+            }
+
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow);
+                return Json(new { success = true, message = "User Unlocked Successfully" });
+            }
+            else {
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(1000));
+                return Json(new { success = true, message = "User locked Successfully" });
+            }
+        }
 
 
-     
 
 
         #endregion
