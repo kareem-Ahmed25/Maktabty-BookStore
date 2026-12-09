@@ -49,6 +49,29 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
             return View(RoleVM);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> RoleManagement(RoleManagementVM roleManagementVM)
+        {
+            var user = await _userService.GetUserByIdAsync(roleManagementVM.ApplicationUser.Id);
+            if (user is null)
+            {
+                return Json(new { success = false, message = "User not found" });
+            }
+
+           string oldRole = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
+           
+            if (!(roleManagementVM.ApplicationUser.Role == oldRole))
+            {
+                //update Role 
+                await _userManager.RemoveFromRoleAsync(user, oldRole);
+                await _userManager.AddToRoleAsync(user, roleManagementVM.ApplicationUser.Role);
+
+            }
+
+            TempData["success"] = "Role has been Updated";
+            return RedirectToAction(nameof(Index));
+        }
+
 
 
         #region API CALLS
