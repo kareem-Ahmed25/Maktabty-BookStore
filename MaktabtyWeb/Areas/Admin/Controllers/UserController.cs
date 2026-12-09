@@ -1,9 +1,11 @@
 ﻿using Maktabty.Business.Services;
 using Maktabty.Business.Services.IServices;
 using Maktabty.Models;
+using Maktabty.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MaktabtyWeb.Areas.Admin.Controllers
 {
@@ -26,6 +28,26 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
             return View();
         }
 
+        public async Task<IActionResult> RoleManagement(string userId)
+        {
+            var user = await _userService.GetUserByIdAsync(userId);
+            if (user is null)
+            {
+                return Json(new { success = false, message = "User not found" });
+            }
+            RoleManagementVM RoleVM = new()
+            {
+                ApplicationUser = user,
+                RoleList = _roleManager.Roles.Select(r => new SelectListItem
+                {
+                    Text = r.Name,
+                    Value = r.Name
+                })
+            };
+            RoleVM.ApplicationUser.Role = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
+
+            return View(RoleVM);
+        }
 
 
 
