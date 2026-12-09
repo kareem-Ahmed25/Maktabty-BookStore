@@ -28,7 +28,7 @@ namespace MaktabtyWeb
                 options.Password.RequiredLength = 6;
                 options.Password.RequiredUniqueChars = 1;
 
-            })
+            }).AddDefaultTokenProviders()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddScoped<ICategoryService,CategoryService>();
             builder.Services.AddScoped<IProductService, ProductService>();
