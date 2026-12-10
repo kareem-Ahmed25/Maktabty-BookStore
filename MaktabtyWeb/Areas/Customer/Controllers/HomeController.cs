@@ -1,5 +1,6 @@
 using Maktabty.Business.Services.IServices;
 using Maktabty.Models;
+using Maktabty.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -53,8 +54,9 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
 
             shoppingCart.ApplicationUserId = userId;
             await _shoppingCartService.AddToCartAsync(shoppingCart);
+            var count = await _shoppingCartService.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32(SD.SessionCart, count);
             TempData["success"] = "Product added to cart successfully!";
-
             return RedirectToAction("Index");
         }
 
