@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Mailjet.Api" Version="4.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Maktabty.DataAccess\Maktabty.DataAccess.csproj" />
     <ProjectReference Include="..\Maktabty.Models\Maktabty.Models.csproj" />
     <ProjectReference Include="..\Maktabty.Utility\Maktabty.Utility.csproj" />

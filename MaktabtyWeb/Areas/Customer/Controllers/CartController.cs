@@ -16,12 +16,14 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
     {
         private readonly IOrderService _orderService;
         private readonly IShoppingCartService _shoppingCartService;
+        private readonly IEmailService _emailService;
         private readonly IApplicationUserService _applicationUserService;
 
-        public CartController(IOrderService orderService, IShoppingCartService shoppingCartService, IApplicationUserService applicationUserService)
+        public CartController(IOrderService orderService, IShoppingCartService shoppingCartService, IEmailService emailService, IApplicationUserService applicationUserService)
         {
             _orderService = orderService;
             _shoppingCartService = shoppingCartService;
+            _emailService = emailService;
             _applicationUserService = applicationUserService;
         }
         public async Task<IActionResult> Index()
@@ -85,6 +87,11 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             }).ToList();
             //create order
             await _orderService.CreateOrderAsync(shoppingCartVM.OrderHeader);
+            var user = await _applicationUserService.GetUserByIdAsync(userId);
+            await _emailService.SendOrderConfirmationEmailAsync(user.Email,
+                shoppingCartVM.OrderHeader.Id, (decimal)shoppingCartVM.OrderHeader.OrderTotal);
+
+            
             return RedirectToAction("OrderConfirmation", new { id = shoppingCartVM.OrderHeader.Id });
 
         }
@@ -112,6 +119,7 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
                 {
                     cart.Count++;
                     await _shoppingCartService.UpdateCartAsync(cart);
+                    await UpdateCartSessionAsync();
                 }
 
             }
@@ -125,6 +133,8 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             {
                 cart.Count--;
                 await _shoppingCartService.UpdateCartAsync(cart);
+                await UpdateCartSessionAsync();
+
             }
             return RedirectToAction(nameof(Index));
 
@@ -136,6 +146,8 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             {
                 cart.Count = 0;
                 await _shoppingCartService.UpdateCartAsync(cart);
+                await UpdateCartSessionAsync();
+
             }
             return RedirectToAction(nameof(Index));
 
@@ -166,11 +178,23 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
                 cart.Count = count;
             }
             await _shoppingCartService.UpdateCartAsync(cart);
+            await UpdateCartSessionAsync();
             return Ok(new { success = true });
 
         }
 
+        private async Task UpdateCartSessionAsync() 
+        {
 
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+          
+            if (!string.IsNullOrEmpty(userId))
+            {
+            var count = await _shoppingCartService.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32(SD.SessionCart, count);
+            }
+        }
 
     }
 }

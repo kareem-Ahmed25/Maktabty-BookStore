@@ -1,4 +1,5 @@
-﻿using Maktabty.Models;
+﻿using Maktabty.Business.Services.IServices;
+using Maktabty.Models;
 using Maktabty.Models.ViewModels;
 using Maktabty.Utility;
 using Microsoft.AspNetCore.Identity;
@@ -14,11 +15,13 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, RoleManager<IdentityRole> roleManager )
+        private readonly IShoppingCartService _shoppingCartService;
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, RoleManager<IdentityRole> roleManager, IShoppingCartService shoppingCartService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
+            _shoppingCartService = shoppingCartService;
         }
         public IActionResult Login(string? returnUrl=null)
         {
@@ -36,6 +39,8 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
                     loginVM.Password, loginVM.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
+          
+
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
                         return Redirect(returnUrl);
@@ -132,6 +137,7 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
+            HttpContext.Session.SetInt32(SD.SessionCart, 0);
             return RedirectToAction("Index", "Home", new { area = "Customer" });
         }
     }
