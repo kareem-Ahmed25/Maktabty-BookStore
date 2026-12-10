@@ -39,12 +39,7 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
                     loginVM.Password, loginVM.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
-                    var user = await _userManager.FindByEmailAsync(loginVM.Email);
-                    if (user is not null)
-                    {
-                        var count = await _shoppingCartService.GetCartCountAsync(user.Id);
-                        HttpContext.Session.SetInt32(SD.SessionCart, count);
-                    }
+          
 
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
@@ -118,7 +113,6 @@ namespace MaktabtyWeb.Areas.Identity.Controllers
 
                     //user created successfully
                     await _signInManager.SignInAsync(user, isPersistent: false);
-                    HttpContext.Session.SetInt32(SD.SessionCart, 0);
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
                         return Redirect(returnUrl);
