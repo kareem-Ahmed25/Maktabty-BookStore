@@ -1,9 +1,11 @@
+using Mailjet.Client.Resources;
 using Maktabty.Business.Services.IServices;
 using Maktabty.Models;
 using Maktabty.Models.ViewModels;
 using Maktabty.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Stripe.Checkout;
 using System.Diagnostics;
 using System.Reflection.Metadata.Ecma335;
 using System.Security.Claims;
@@ -68,6 +70,7 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             {
                 return Unauthorized();
             }
+
             var cartItems = await _shoppingCartService.GetUserCartItemsAsync(userId);
 
             shoppingCartVM.ShoppingCartList = cartItems;
@@ -78,26 +81,111 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
                 shoppingCartVM.OrderHeader.OrderTotal += (cart.Price * cart.Count);
             }
 
-            shoppingCartVM.OrderHeader.OrderStatus = SD.StatusApproved;
-            shoppingCartVM.OrderHeader.OrderDetails=shoppingCartVM.ShoppingCartList.Select(cart=>new OrderDetails
+            shoppingCartVM.OrderHeader.OrderStatus = SD.StatusPending;
+            shoppingCartVM.OrderHeader.OrderDetails = shoppingCartVM.ShoppingCartList.Select(cart => new OrderDetails
             {
                 ProductId = cart.ProductId,
                 Count = cart.Count,
                 Price = cart.Price
             }).ToList();
             //create order
+
             await _orderService.CreateOrderAsync(shoppingCartVM.OrderHeader);
-            var user = await _applicationUserService.GetUserByIdAsync(userId);
-            await _emailService.SendOrderConfirmationEmailAsync(user.Email,
-                shoppingCartVM.OrderHeader.Id, (decimal)shoppingCartVM.OrderHeader.OrderTotal);
 
-            
-            return RedirectToAction("OrderConfirmation", new { id = shoppingCartVM.OrderHeader.Id });
+            try
+            { 
+            var domain = Request.Scheme + "://" + Request.Host.Value + "/";
+                var options = new Stripe.Checkout.SessionCreateOptions
+                {
+                    SuccessUrl = domain+ $"Customer/Cart/OrderConfirmation?id={shoppingCartVM.OrderHeader.Id}",
+                    CancelUrl = domain+"Customer/Cart/Index",
+                    LineItems = new List<SessionLineItemOptions>(),
+                    Mode = "payment",
+                    Metadata = new Dictionary<string, string>
+                    {
+                        { "OrderId", shoppingCartVM.OrderHeader.Id.ToString() }
+                    }
+                };
 
+                foreach(var item in shoppingCartVM.ShoppingCartList)
+                {
+
+                    var sessionLineItem = new SessionLineItemOptions
+                    {
+                        PriceData = new SessionLineItemPriceDataOptions
+                        {
+                            UnitAmount = (long)(item.Price * 100),
+                            Currency = "usd",
+                            ProductData = new SessionLineItemPriceDataProductDataOptions
+                            {
+                                Name = item.Product.Title,
+                            }
+                        },
+                        Quantity = item.Count,
+                    };
+                    options.LineItems.Add(sessionLineItem);
+                }
+
+                var service = new SessionService();
+                Session session = service.Create(options);
+                await _orderService.UpdateStripePaymentAsync(shoppingCartVM.OrderHeader.Id, session.Id, session.PaymentIntentId);
+
+                Response.Headers.Append("Location", session.Url);
+                return new StatusCodeResult(303);
+
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = "An error occurred while processing your payment. Please try again.";
+                return RedirectToAction(nameof(Index));
+            }
+           
+          
         }
 
         public async Task<IActionResult> OrderConfirmation(int id)
         {
+
+            var orderHeader = await _orderService.GetOrderByIdAsync(id,includeUser:true);
+           if(orderHeader is null)
+            {
+                return NotFound();
+            }
+
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+            if(orderHeader.ApplicationUserId != userId)
+            {
+                return RedirectToAction("AccessDenied", "Account", new { area = "Identity" });
+            }
+
+            try
+            {
+                var service = new SessionService();
+                Session session = service.Get(
+                   orderHeader.SessionId);
+                if (session.PaymentStatus.ToLower() == "paid")
+                {
+                    await _orderService.UpdateStripePaymentAsync(id, session.Id, session.PaymentIntentId);
+                    await _orderService.UpdateOrderStatusAsync(id, SD.StatusApproved);
+                    TempData["success"] = "Thank you for your order. Your payment has been successfully processed.";
+                }
+                else
+                {
+                    TempData["error"] = "Payment not completed. Please contact support with your order number.";
+                }
+            }
+            catch (Exception ex)
+            {
+               TempData["error"] = "Unable to verify Payment status. please cpntact support with your order number.";
+            }
+            var user = await _applicationUserService.GetUserByIdAsync(userId);
+            await _emailService.SendOrderConfirmationEmailAsync(user.Email,
+                orderHeader.Id, (decimal)orderHeader.OrderTotal);
 
 
 
@@ -183,16 +271,16 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
 
         }
 
-        private async Task UpdateCartSessionAsync() 
+        private async Task UpdateCartSessionAsync()
         {
 
             var claimsIdentity = (ClaimsIdentity)User.Identity;
             var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-          
+
             if (!string.IsNullOrEmpty(userId))
             {
-            var count = await _shoppingCartService.GetCartCountAsync(userId);
-            HttpContext.Session.SetInt32(SD.SessionCart, count);
+                var count = await _shoppingCartService.GetCartCountAsync(userId);
+                HttpContext.Session.SetInt32(SD.SessionCart, count);
             }
         }
 
