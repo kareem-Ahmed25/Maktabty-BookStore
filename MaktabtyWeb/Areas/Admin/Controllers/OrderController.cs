@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Microsoft.AspNetCore.Authorization;
 using Maktabty.Utility;
 using System.Security.Claims;
+using Stripe;
 
 namespace MaktabtyWeb.Areas.Admin.Controllers
 {
@@ -90,13 +91,29 @@ namespace MaktabtyWeb.Areas.Admin.Controllers
                     break;
 
                 case SD.StatusCancelled:
-                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
-                    successMessage = "Order status updated to Cancelled.";
-                    break;
-
                 case SD.StatusRefunded:
-                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
-                    successMessage = "Order status updated to Refunded.";
+                    try
+                    {
+                        bool refundIssued = await _orderService.CancelOrderWithRefundAsync(OrderHeader.Id);
+                        if (refundIssued)
+                        {
+                            successMessage = "Order Cancelled with Refund Successfully.";
+                        }
+                        else
+                        {
+                            successMessage = "Order Cancelled without Refund (No Payment Intent).";
+                        }
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        TempData["error"] =ex.Message;
+                        return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+                    }
+                    catch (Stripe.StripeException ex)
+                    {
+                        TempData["error"] =$"Error cancelling order: {ex.Message}";
+                        return RedirectToAction(nameof(Details), new { orderId = OrderHeader.Id });
+                    }
                     break;
 
                 case SD.StatusShipped:

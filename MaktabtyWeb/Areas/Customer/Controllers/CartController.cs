@@ -5,6 +5,7 @@ using Maktabty.Models.ViewModels;
 using Maktabty.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Stripe;
 using Stripe.Checkout;
 using System.Diagnostics;
 using System.Reflection.Metadata.Ecma335;
@@ -95,51 +96,17 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
             try
             { 
             var domain = Request.Scheme + "://" + Request.Host.Value + "/";
-                var options = new Stripe.Checkout.SessionCreateOptions
-                {
-                    SuccessUrl = domain+ $"Customer/Cart/OrderConfirmation?id={shoppingCartVM.OrderHeader.Id}",
-                    CancelUrl = domain+"Customer/Cart/Index",
-                    LineItems = new List<SessionLineItemOptions>(),
-                    Mode = "payment",
-                    Metadata = new Dictionary<string, string>
-                    {
-                        { "OrderId", shoppingCartVM.OrderHeader.Id.ToString() }
-                    }
-                };
-
-                foreach(var item in shoppingCartVM.ShoppingCartList)
-                {
-
-                    var sessionLineItem = new SessionLineItemOptions
-                    {
-                        PriceData = new SessionLineItemPriceDataOptions
-                        {
-                            UnitAmount = (long)(item.Price * 100),
-                            Currency = "usd",
-                            ProductData = new SessionLineItemPriceDataProductDataOptions
-                            {
-                                Name = item.Product.Title,
-                            }
-                        },
-                        Quantity = item.Count,
-                    };
-                    options.LineItems.Add(sessionLineItem);
-                }
-
-                var service = new SessionService();
-                Session session = service.Create(options);
-                await _orderService.UpdateStripePaymentAsync(shoppingCartVM.OrderHeader.Id, session.Id, session.PaymentIntentId);
-
-                Response.Headers.Append("Location", session.Url);
+             
+               var sessionUrl= await _orderService.CreateStripeCheckoutSessionAsync(shoppingCartVM.OrderHeader, shoppingCartVM.ShoppingCartList, domain);
+                Response.Headers.Append("Location", sessionUrl);
                 return new StatusCodeResult(303);
 
             }
-            catch (Exception ex)
+            catch (StripeException ex)
             {
                 TempData["error"] = "An error occurred while processing your payment. Please try again.";
                 return RedirectToAction(nameof(Index));
             }
-           
           
         }
 
@@ -165,21 +132,17 @@ namespace MaktabtyWeb.Areas.Customer.Controllers
 
             try
             {
-                var service = new SessionService();
-                Session session = service.Get(
-                   orderHeader.SessionId);
-                if (session.PaymentStatus.ToLower() == "paid")
+                var result = await _orderService.VerifyStripePaymentAsync(orderHeader);
+                if (result)
                 {
-                    await _orderService.UpdateStripePaymentAsync(id, session.Id, session.PaymentIntentId);
-                    await _orderService.UpdateOrderStatusAsync(id, SD.StatusApproved);
-                    TempData["success"] = "Thank you for your order. Your payment has been successfully processed.";
+                    TempData["success"] = "Payment completed successfully. Your order has been placed.";
                 }
                 else
                 {
                     TempData["error"] = "Payment not completed. Please contact support with your order number.";
                 }
             }
-            catch (Exception ex)
+            catch (StripeException ex)
             {
                TempData["error"] = "Unable to verify Payment status. please cpntact support with your order number.";
             }
