@@ -1,6 +1,7 @@
 using Maktabty.Business.Services;
 using Maktabty.Business.Services.IServices;
 using Maktabty.DataAccess.Data;
+using Maktabty.DataAccess.DbInitializer;
 using Maktabty.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,7 @@ namespace MaktabtyWeb
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +20,7 @@ namespace MaktabtyWeb
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("SQLConnection")));
 
-            builder.Services.AddIdentity<ApplicationUser,IdentityRole>(options=>
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = true;
@@ -30,14 +31,13 @@ namespace MaktabtyWeb
 
             }).AddDefaultTokenProviders()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
-            builder.Services.AddScoped<ICategoryService,CategoryService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
-            builder.Services.AddScoped<IApplicationUserService, ApplicationUserService>();
-           builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<IOrderService, OrderService>();
-
-
+            builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IApplicationUserService, ApplicationUserService>();
+            builder.Services.AddScoped<IDbInitializer, DbInitializer>();
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession(options =>
             {
@@ -51,9 +51,9 @@ namespace MaktabtyWeb
                 options.LoginPath = "/identity/account/Login";
                 options.LogoutPath = "/identity/account/Logout";
                 options.AccessDeniedPath = "/identity/Account/AccessDenied";
-          options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
             });
-            
+
 
             var app = builder.Build();
 
@@ -64,7 +64,7 @@ namespace MaktabtyWeb
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
-            Stripe.StripeConfiguration.ApiKey=builder.
+            Stripe.StripeConfiguration.ApiKey = builder.
                 Configuration.GetSection("Stripe:SecretKey").Get<string>();
 
             app.UseHttpsRedirection();
@@ -73,9 +73,10 @@ namespace MaktabtyWeb
 
             app.UseAuthentication();
             app.UseAuthorization();
-        
 
             app.MapStaticAssets();
+
+            await SeedDatabase();
 
             app.MapControllerRoute(
                 name: "MyArea",
@@ -89,6 +90,15 @@ namespace MaktabtyWeb
                 .WithStaticAssets();
 
             app.Run();
+            async Task SeedDatabase()
+            {
+                using (var scope = app.Services.CreateScope())
+                {
+                    var dbInitializer = scope.ServiceProvider.GetRequiredService<IDbInitializer>();
+                    await dbInitializer.InitializeAsync();
+                }
+            }
         }
+
     }
 }

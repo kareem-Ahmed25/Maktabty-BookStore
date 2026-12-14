@@ -1,4 +1,5 @@
-﻿@model RegisterVM
+﻿@using Maktabty.Utility
+@model RegisterVM
 
 <div class="container mb-4">
     <div class="row justify-content-center mt-5 mb-5">
@@ -75,12 +76,15 @@
                                 <input asp-for="PostalCode" type="text" class="form-control" placeholder="10001" />
                                 <span asp-validation-for="PostalCode" class="text-danger"></span>
                             </div>
+                            @if(User.IsInRole(SD.RoleAdmin))
+                            {
                             <div class="col-md-12 mb-3">
                                 <label asp-for="Role" class="form-label"></label>
                                 <select asp-for="Role" asp-items="@Model.RoleList"  class="form-select" >
                                     <option disabled selected>- Select Role -</option>
                                 </select>
                             </div>
+                            }
                         </div>
 
                         <button type="submit" class="btn btn-accent btn-lg w-100 mb-3">
