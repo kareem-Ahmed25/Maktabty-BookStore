@@ -68,6 +68,7 @@ namespace MaktabtyWeb
                 Configuration.GetSection("Stripe:SecretKey").Get<string>();
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseRouting();
             app.UseSession();
 
