@@ -2,11 +2,12 @@
 
 Maktabty is a full-featured online bookstore built with **ASP.NET Core MVC (.NET 10)**. Customers can browse books, add them to a cart and pay with Stripe, while admins manage products, orders, users and see sales on a dashboard.
 
-🔗 **Live demo:** [http://maktabty.doasp.net/Customer]
+🔗 **Live demo:** [https://maktabty.doasp.net/]
 > Payments run in **Stripe test mode**. No real money is charged. Use the test card `4242 4242 4242 4242` with any future expiry date and any CVC.
 
-![Home page]<img width="1917" height="927" alt="Screenshot 2026-12-15 234308" src="https://github.com/user-attachments/assets/f4b4ac7f-0452-4a8b-9043-de7abd6632a0" />
-![Dashboard]<img width="1917" height="928" alt="Screenshot 2026-12-15 234218" src="https://github.com/user-attachments/assets/cbdd0edc-29c4-4128-b0a4-9ed5773b75f4" /> 
+[Home page]<img width="1917" height="927" alt="Screenshot 2026-12-15 234308" src="https://github.com/user-attachments/assets/f4b4ac7f-0452-4a8b-9043-de7abd6632a0" />
+[Dashboard]<img width="1917" height="928" alt="Screenshot 2026-12-15 234218" src="https://github.com/user-attachments/assets/cbdd0edc-29c4-4128-b0a4-9ed5773b75f4" /> 
+
 
 ## Features
 
@@ -27,10 +28,10 @@ Maktabty is a full-featured online bookstore built with **ASP.NET Core MVC (.NET
 ## Screenshots
 
 
-![Details]<img width="1917" height="928" alt="Screenshot 2026-12-15 234336" src="https://github.com/user-attachments/assets/d9498ef1-3b5a-49df-833a-85231f035cc4" />
+[Details]<img width="1917" height="928" alt="Screenshot 2026-12-15 234336" src="https://github.com/user-attachments/assets/d9498ef1-3b5a-49df-833a-85231f035cc4" />
 
 
-![Cart]<img width="1917" height="930" alt="image" src="https://github.com/user-attachments/assets/9bfc7682-d349-4312-ae45-856459310bd5" />
+[Cart]<img width="1917" height="930" alt="image" src="https://github.com/user-attachments/assets/9bfc7682-d349-4312-ae45-856459310bd5" />
 
 
 
