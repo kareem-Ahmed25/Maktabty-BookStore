@@ -27,7 +27,7 @@ Maktabty is a full-featured online bookstore built with **ASP.NET Core MVC (.NET
 ## Screenshots
 
 
-![Details]<img width="1917" height="923" alt="Screenshot 2026-12-15 234320" src="https://github.com/user-attachments/assets/242f8abe-b9ab-4a12-b9a1-8141eb045015" />
+![Details]<img width="1917" height="928" alt="Screenshot 2026-12-15 234336" src="https://github.com/user-attachments/assets/d9498ef1-3b5a-49df-833a-85231f035cc4" />
 
 
 ![Cart]<img width="1917" height="930" alt="image" src="https://github.com/user-attachments/assets/9bfc7682-d349-4312-ae45-856459310bd5" />
