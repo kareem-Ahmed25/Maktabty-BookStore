@@ -6,6 +6,7 @@ Maktabty is a full-featured online bookstore built with **ASP.NET Core MVC (.NET
 > Payments run in **Stripe test mode**. No real money is charged. Use the test card `4242 4242 4242 4242` with any future expiry date and any CVC.
 
 ![Home page]<img width="1917" height="927" alt="Screenshot 2026-12-15 234308" src="https://github.com/user-attachments/assets/f4b4ac7f-0452-4a8b-9043-de7abd6632a0" />
+![Dashboard]<img width="1917" height="928" alt="Screenshot 2026-12-15 234218" src="https://github.com/user-attachments/assets/cbdd0edc-29c4-4128-b0a4-9ed5773b75f4" /> 
 
 ## Features
 
@@ -33,7 +34,7 @@ Maktabty is a full-featured online bookstore built with **ASP.NET Core MVC (.NET
 |---|---|
 | [Cart]<img width="1917" height="928" alt="Screenshot 2026-12-15 234336" src="https://github.com/user-attachments/assets/8d7cf813-5104-4714-ab33-44acc42b0958" /> 
 
-[Dashboard]<img width="1917" height="928" alt="Screenshot 2026-12-15 234218" src="https://github.com/user-attachments/assets/cbdd0edc-29c4-4128-b0a4-9ed5773b75f4" /> |
+
 
 ## Tech stack
 
