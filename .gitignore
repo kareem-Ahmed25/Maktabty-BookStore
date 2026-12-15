@@ -366,3 +366,4 @@ FodyWeavers.xsd
 # Ignore environment-specific settings
 MaktabtyWeb/appsettings.Development.json
 MaktabtyWeb/appsettings.Production.json
+MaktabtyWeb/appsettings.json
